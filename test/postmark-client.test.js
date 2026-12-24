@@ -412,6 +412,28 @@ describe('PostmarkClient', function () {
     });
 
     describe('normalizeEvent', function () {
+        it('warns once per event type and message when the email-id is missing', function () {
+            const client = new PostmarkClient({config, settings});
+            const open = {MessageID: 'msg-1', Recipient: 'a@example.com', ReceivedAt: '2024-01-01T00:00:00Z'};
+
+            const first = client.normalizeEvent(open, null, 'opens');
+            const second = client.normalizeEvent(open, null, 'opens');
+            sinon.assert.calledOnce(mockLogging.warn);
+            assert.deepEqual(second, first);
+
+            client.normalizeEvent(open, null, 'clicks');
+            client.normalizeEvent({...open, MessageID: 'msg-2'}, null, 'opens');
+            sinon.assert.calledThrice(mockLogging.warn);
+        });
+
+        it('does not warn when the tag holds the email-id', function () {
+            const client = new PostmarkClient({config, settings});
+            const event = {MessageID: 'msg-1', Recipient: 'a@example.com', ReceivedAt: '2024-01-01T00:00:00Z', Tag: 'ghost-email|email-123'};
+
+            assert.equal(client.normalizeEvent(event, null, 'opens').emailId, 'email-123');
+            sinon.assert.notCalled(mockLogging.warn);
+        });
+
         let client;
 
         beforeEach(function () {
