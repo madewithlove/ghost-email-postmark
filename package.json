@@ -35,6 +35,7 @@
   },
   "homepage": "https://github.com/madewithlove/ghost-email-postmark#readme",
   "dependencies": {
+    "axios": "^1.22.0",
     "postmark": "^4.0.7"
   },
   "peerDependencies": {
